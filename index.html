@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dheerendra | Birthday Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070b14;
+      --card-bg: #0f172a;
+      --card-surface: #162038;
+      --gold: #e6c27a;
+      --gold-bright: #f7dc9e;
+      --gold-dim: rgba(230, 194, 122, 0.25);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-green: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #15223d 0%, var(--bg-deep) 70%);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Bokeh Lights */
+    .bokeh {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bokeh span {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230, 194, 122, 0.22), transparent 70%);
+      animation: float 10s infinite ease-in-out alternate;
+    }
+
+    .bokeh span:nth-child(1) { width: 240px; height: 240px; top: 8%; left: 10%; }
+    .bokeh span:nth-child(2) { width: 300px; height: 300px; bottom: 5%; right: 8%; animation-delay: 2s; }
+    .bokeh span:nth-child(3) { width: 160px; height: 160px; top: 55%; left: 18%; animation-delay: 4s; }
+
+    @keyframes float {
+      from { transform: translateY(0px) scale(1); }
+      to { transform: translateY(-25px) scale(1.08); }
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      perspective: 1400px;
+    }
+
+    .card-wrapper {
+      position: relative;
+      width: 100%;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    /* FRONT COVER */
+    .front-cover {
+      background: linear-gradient(160deg, #111b33 0%, #090e1c 100%);
+      border: 1px solid var(--gold-dim);
+      border-radius: 26px;
+      padding: 64px 32px;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      position: relative;
+      overflow: hidden;
+      transition: opacity 0.5s ease, transform 0.6s ease;
+    }
+
+    .front-cover::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(230, 194, 122, 0.22);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .crest {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: radial-gradient(circle, rgba(230, 194, 122, 0.16), transparent 70%);
+      box-shadow: 0 0 24px rgba(230, 194, 122, 0.2);
+    }
+
+    .front-name {
+      font-family: 'Cinzel', serif;
+      font-size: 2.35rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      margin-bottom: 42px;
+      text-shadow: 0 4px 24px rgba(230, 194, 122, 0.25);
+    }
+
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 34px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-bright);
+      background: linear-gradient(135deg, var(--gold) 0%, #c99b42 100%);
+      color: #0b101d;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(230, 194, 122, 0.42);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .open-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 36px rgba(247, 220, 158, 0.65);
+    }
+
+    /* INSIDE INVITATION */
+    .inside-card {
+      display: none;
+      background: linear-gradient(165deg, #121d36 0%, #0b1121 100%);
+      border: 1px solid var(--gold-dim);
+      border-radius: 26px;
+      padding: 32px 26px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+      animation: revealCard 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes revealCard {
+      0% { opacity: 0; transform: rotateY(-18deg) scale(0.94); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .edit-toggle {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .edit-toggle:hover {
+      color: var(--gold-bright);
+      border-color: var(--gold-dim);
+    }
+
+    .inside-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.75rem;
+      color: var(--gold-bright);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .inside-note {
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .details-grid {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(230, 194, 122, 0.16);
+      border-radius: 18px;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .detail-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(230, 194, 122, 0.12);
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .detail-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    .detail-value {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    /* Edit Form */
+    .edit-panel {
+      display: none;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--gold-dim);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+
+    .edit-panel.active {
+      display: grid;
+    }
+
+    .edit-panel label {
+      display: grid;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .edit-panel input, .edit-panel textarea {
+      width: 100%;
+      background: #090f1d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    /* RSVP & Share */
+    .rsvp-box {
+      margin-bottom: 18px;
+    }
+
+    .rsvp-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .rsvp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .rsvp-btn {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .rsvp-btn.selected-yes {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: #22c55e;
+      color: #86efac;
+    }
+
+    .rsvp-btn.selected-no {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: #f43f5e;
+      color: #fda4af;
+    }
+
+    .rsvp-status {
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--gold-bright);
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    .share-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .share-btn {
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(230, 194, 122, 0.1);
+      color: var(--gold-bright);
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .share-btn:hover {
+      background: rgba(230, 194, 122, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="bokeh">
+    <span></span><span></span><span></span>
+  </div>
+  <canvas id="confetti"></canvas>
+
+  <main class="stage">
+    <div class="card-wrapper">
+      <!-- MINIMALIST FRONT COVER -->
+      <section class="front-cover" id="frontCover">
+        <div class="crest">D</div>
+        <h1 class="front-name">Dheerendra</h1>
+        <button class="open-btn" id="openBtn" type="button">
+          Open Invitation ✨
+        </button>
+      </section>
+
+      <!-- INSIDE INVITATION -->
+      <section class="inside-card" id="insideCard">
+        <div class="top-bar">
+          <span class="badge">You're Invited</span>
+          <button class="edit-toggle" id="editToggleBtn" type="button">Edit Details</button>
+        </div>
+
+        <h2 class="inside-title">Dheerendra's Birthday Celebration</h2>
+        <p class="inside-note" id="displayNote">
+          Join me for an evening of good food, great music, and celebration as we toast to another year ahead!
+        </p>
+
+        <!-- Editable Form -->
+        <div class="edit-panel" id="editPanel">
+          <label>
+            Time
+            <input type="text" id="inputTime" value="8:00 PM Onwards" />
+          </label>
+          <label>
+            Venue / Area
+            <input type="text" id="inputVenue" value="Pune, Maharashtra" />
+          </label>
+          <label>
+            Dress Code
+            <input type="text" id="inputDress" value="Smart Casuals" />
+          </label>
+          <label>
+            Personal Note
+            <textarea id="inputNote" rows="2">Join me for an evening of good food, great music, and celebration as we toast to another year ahead!</textarea>
+          </label>
+        </div>
+
+        <!-- Event Details -->
+        <div class="details-grid">
+          <div class="detail-item">
+            <div class="detail-icon">📅</div>
+            <div>
+              <div class="detail-label">Date</div>
+              <div class="detail-value">Saturday, 12 December 2026</div>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-icon">⏰</div>
+            <div>
+              <div class="detail-label">Time</div>
+              <div class="detail-value" id="displayTime">8:00 PM Onwards</div>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-icon">📍</div>
+            <div>
+              <div class="detail-label">Location</div>
+              <div class="detail-value" id="displayVenue">Pune, Maharashtra</div>
+            </div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-icon">✨</div>
+            <div>
+              <div class="detail-label">Dress Code</div>
+              <div class="detail-value" id="displayDress">Smart Casuals</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RSVP -->
+        <div class="rsvp-box">
+          <div class="rsvp-label">Will you be joining?</div>
+          <div class="rsvp-actions">
+            <button class="rsvp-btn" id="yesBtn" type="button">🎉 Count Me In!</button>
+            <button class="rsvp-btn" id="noBtn" type="button">😢 Can't Make It</button>
+          </div>
+          <div class="rsvp-status" id="rsvpStatus"></div>
+        </div>
+
+        <!-- Share -->
+        <div class="share-row">
+          <button class="share-btn" id="copyBtn" type="button">📋 Copy Invite Text</button>
+          <button class="share-btn" id="shareBtn" type="button">📲 Share Invite</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const frontCover = document.getElementById('frontCover');
+    const insideCard = document.getElementById('insideCard');
+    const openBtn = document.getElementById('openBtn');
+    const editToggleBtn = document.getElementById('editToggleBtn');
+    const editPanel = document.getElementById('editPanel');
+
+    const inputTime = document.getElementById('inputTime');
+    const inputVenue = document.getElementById('inputVenue');
+    const inputDress = document.getElementById('inputDress');
+    const inputNote = document.getElementById('inputNote');
+
+    const displayTime = document.getElementById('displayTime');
+    const displayVenue = document.getElementById('displayVenue');
+    const displayDress = document.getElementById('displayDress');
+    const displayNote = document.getElementById('displayNote');
+
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const rsvpStatus = document.getElementById('rsvpStatus');
+    const copyBtn = document.getElementById('copyBtn');
+    const shareBtn = document.getElementById('shareBtn');
+
+    // Open Card + Confetti
+    openBtn.addEventListener('click', () => {
+      frontCover.style.display = 'none';
+      insideCard.style.display = 'block';
+      launchConfetti();
+    });
+
+    // Live Edit Sync
+    editToggleBtn.addEventListener('click', () => {
+      editPanel.classList.toggle('active');
+      editToggleBtn.textContent = editPanel.classList.contains('active') ? 'Done' : 'Edit Details';
+    });
+
+    inputTime.addEventListener('input', () => displayTime.textContent = inputTime.value || '8:00 PM Onwards');
+    inputVenue.addEventListener('input', () => displayVenue.textContent = inputVenue.value || 'Pune, Maharashtra');
+    inputDress.addEventListener('input', () => displayDress.textContent = inputDress.value || 'Smart Casuals');
+    inputNote.addEventListener('input', () => displayNote.textContent = inputNote.value);
+
+    // RSVP Handlers
+    yesBtn.addEventListener('click', () => {
+      yesBtn.classList.add('selected-yes');
+      noBtn.classList.remove('selected-no');
+      rsvpStatus.textContent = "Awesome! See you on 12 Dec in Pune 🎉";
+      launchConfetti();
+    });
+
+    noBtn.addEventListener('click', () => {
+      noBtn.classList.add('selected-no');
+      yesBtn.classList.remove('selected-yes');
+      rsvpStatus.textContent = "You'll be missed! Let's catch up soon.";
+    });
+
+    // Build Shareable Text
+    function getInviteMessage() {
+      return `✨ *You're Invited to Dheerendra's Birthday!* ✨\n\n` +
+        `${displayNote.textContent.trim()}\n\n` +
+        `📅 *Date:* Saturday, 12 December 2026\n` +
+        `⏰ *Time:* ${displayTime.textContent}\n` +
+        `📍 *Location:* ${displayVenue.textContent}\n` +
+        `👔 *Dress Code:* ${displayDress.textContent}\n\n` +
+        `Open Invitation: ${window.location.href}`;
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(getInviteMessage());
+        copyBtn.textContent = '✅ Copied!';
+        setTimeout(() => (copyBtn.textContent = '📋 Copy Invite Text'), 2200);
+      } catch {
+        alert('Copy failed — please copy the link from your browser address bar.');
+      }
+    });
+
+    shareBtn.addEventListener('click', async () => {
+      const text = getInviteMessage();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Dheerendra's Birthday Invitation",
+            text,
+            url: window.location.href
+          });
+        } catch {}
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+      }
+    });
+
+    // Lightweight Gold Confetti Burst
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#f7dc9e', '#e6c27a', '#ffffff', '#38bdf8', '#fbbf24'];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 0.7) * 14,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1
+      }));
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.alpha -= 0.014;
+          if (p.alpha > 0) {
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+          }
+        });
+        frame++;
+        if (frame < 80) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>
